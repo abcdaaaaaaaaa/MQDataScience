@@ -138,10 +138,10 @@ window.calculateData = function() {
 
     if (SensorMode == 'Rs/Rs') { Air = 1; } else { Air = MQInfo.Air; }
 
-    const SensorValue = round4(limit((window.total2 / (Math.pow(2, 12) - 1)), 0, 1));
-    const temperature = round4(limit(((window.total3 / 10) - 140), -10, 50));
-    const rh = round4(limit(((window.total4 / 10) - 100), 0, 100));
-    const SensorValue2 = round4(limit((window.total5 / (Math.pow(2, 12) - 1)), 0, 1));
+    const SensorValue = round4(limit((window.total2 / (Math.pow(2, 12) - 1)), 0, 1));  // analogRead()
+    const temperature = round4(limit(((window.total3 / 10) - 140), -10, 50)); // The IOT system you are using may be having problems with negative numbers.
+    const rh = round4(limit(((window.total4 / 10) - 100), 0, 100)); // The IOT system you are using may be having problems with negative numbers.
+    const SensorValue2 = round4(limit((window.total5 / (Math.pow(2, 12) - 1)), 0, 1)); // analogRead()
 
     const percentile = SensorValue * 100;
     const percentile2 = SensorValue2 * 100;
