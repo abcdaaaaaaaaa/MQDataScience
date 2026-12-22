@@ -6,10 +6,6 @@ let SensorName, CalibrateAir, CleanAir, MinAirPpm, MaxAirPpm, gas_params;
 let a_RH30, b_RH30, c_RH30, a_RH33, b_RH33, c_RH33, a_RH60, b_RH60, c_RH60, a_RH85, b_RH85, c_RH85;
 let SensorRLCalRL, SensorMode, FormulaCoefficient, AirVals, AirValsEqualGasVals, CRMode, FormulaMode;
 
-function round2(value) {
-    return Math.round(value * Math.pow(10, 2)) / Math.pow(10, 2);
-}
-
 function round4(value) {
     return Math.round(value * Math.pow(10, 4)) / Math.pow(10, 4);
 }
@@ -142,22 +138,22 @@ window.calculateData = function() {
 
     if (SensorMode == 'Rs/Rs') { Air = 1; } else { Air = MQInfo.Air; }
 
-    const SensorValue = round4(limit((window.total2 / (Math.pow(2, 12) - 1)), 0, 1));  // analogRead()
-    const temperature = round4(limit(((window.total3 / 10) - 140), -10, 50)); // The IOT system you are using may be having problems with negative numbers.
-    const rh = round4(limit(((window.total4 / 10) - 100), 0, 100)); // The IOT system you are using may be having problems with negative numbers.
-    const SensorValue2 = round4(limit((window.total5 / (Math.pow(2, 12) - 1)), 0, 1)); // analogRead()
+    const SensorValue = round4(limit((window.total2 / (Math.pow(2, 12) - 1)), 0, 1));
+    const temperature = round4(limit(((window.total3 / 10) - 140), -10, 50));
+    const rh = round4(limit(((window.total4 / 10) - 100), 0, 100));
+    const SensorValue2 = round4(limit((window.total5 / (Math.pow(2, 12) - 1)), 0, 1));
 
     const percentile = SensorValue * 100;
     const percentile2 = SensorValue2 * 100;
 
     if (standard == 1) {
         correction_coefficient = getCorrectionCoefficient(temperature, rh);
-        air = Math.round(limit(exponentialInterpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 1, convertppm(MaxAirPpm)) * correction_coefficient);
+        air = round4(limit(exponentialInterpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 1, convertppm(MaxAirPpm)) * correction_coefficient);
     } else {
         if (f == "MQ131_LOW") { 
-            air = round2(limit(interpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 0.01, convertppm(MaxAirPpm))); 
+            air = round4(limit(interpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 0.01, convertppm(MaxAirPpm))); 
         } else { 
-            air = Math.round(limit(exponentialInterpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 1, convertppm(MaxAirPpm))); 
+            air = round4(limit(exponentialInterpolate(SensorValue, 0, 1, convertppm(MinAirPpm), convertppm(MaxAirPpm)), 1, convertppm(MaxAirPpm))); 
         }
     }
 
@@ -196,15 +192,15 @@ window.calculateData = function() {
             globalThis.CalValue = limit(inverseExponentialInterpolate(calAir, minair, maxair, 0, 1), 0.01, 0.99);
             minair = convertppm(minair);
             maxair = convertppm(maxair);
-            lastppmvalue = Math.round(limit(getSensorPpm(adjusted_valuea, adjusted_valueb, SensorValue, getCorrectionCoefficient(temperature, rh)), 1, maxair * getCorrectionCoefficient(temperature, rh)));
+            lastppmvalue = round4(limit(getSensorPpm(adjusted_valuea, adjusted_valueb, SensorValue, getCorrectionCoefficient(temperature, rh)), 1, maxair * getCorrectionCoefficient(temperature, rh)));
         } else {
             globalThis.CalValue = gas.calvalue ?? inverseExponentialInterpolate(calAir, minair, maxair, 0, 1);
             minair = convertppm(minair);
             maxair = convertppm(maxair);
             if (f == "MQ131_LOW") { 
-                lastppmvalue = round2(limit(getSensorPpm2(adjusted_valuea, adjusted_valueb, SensorValue), 0.01, maxair));
+                lastppmvalue = round4(limit(getSensorPpm2(adjusted_valuea, adjusted_valueb, SensorValue), 0.01, maxair));
             } else { 
-                lastppmvalue = Math.round(limit(getSensorPpm2(adjusted_valuea, adjusted_valueb, SensorValue), 1, maxair)); 
+                lastppmvalue = round4(limit(getSensorPpm2(adjusted_valuea, adjusted_valueb, SensorValue), 1, maxair)); 
             }
         }
         globalThis[`ppmvalue${i+1}`] = lastppmvalue;
